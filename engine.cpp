@@ -44,6 +44,8 @@ float lastFrame = 0.0f;
 glm::vec3 lightPos(6.0f, 0.0f, 10.0f);
 
 unsigned int floorVAO, wallVAO, wallWindowVAO, carpetVAO;
+unsigned int sofaVAO, feetRestVAO, chairVAO, dogBedVAO;
+unsigned int groundVAO;
 unsigned int backwallVAO, ceilingVAO; // these should be optimized later lmao
 unsigned int cubeTexture, floorTexture, wallTexture, carpetTexture;
 
@@ -59,7 +61,7 @@ int main()
 
     // glfw window creation
     // --------------------
-    GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "LearnOpenGL", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "LazySunday", NULL, NULL);
     if (window == NULL)
     {
         std::cout << "Failed to create GLFW window" << std::endl;
@@ -163,7 +165,7 @@ int main()
         5.9f, 0.7f, 6.0f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
         5.9f, 2.5f, 6.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
     };
-    // these should be removed later
+    // these should be reworked later
     float backwallVertices[] = {
         // positions          // normals    // texture Coords 
         0.0f, -0.5f,  6.0f,  1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
@@ -185,6 +187,7 @@ int main()
         12.0f, 3.5f, 0.0f,  0.0f, -1.0f, 0.0f, 2.0f, 2.0f
     };
 
+    // furniture
     float carpetVertices[] = {
         // positions          //normals // texture Coords 
         8.0f, -0.5f,  5.8f,  0.0f, 1.0f, 0.0f,   1.0f, 0.0f,
@@ -194,6 +197,197 @@ int main()
         8.0f, -0.5f,  5.8f,  0.0f, 1.0f, 0.0f,   1.0f, 0.0f,
         1.0f, -0.5f, 1.0f,  0.0f, 1.0f, 0.0f,   0.0f, 1.0f,
         8.0f, -0.5f, 1.0f,  0.0f, 1.0f, 0.0f,   1.0f, 1.0f
+    };
+    float sofaVertices[] = {
+        // positions          // normals    // texture Coords 
+        // feet area a-b-c
+        -3.0f, 0.0f, 0.0f,  0.0f, 0.6f, -0.4f,   1.0f, 0.0f,
+        -2.5f, 1.0f, 1.5f,  0.0f, 0.6f, -0.4f,   0.0f, 0.0f,
+        3.0f, 0.0f, 0.0f,  0.0f, 0.6f, -0.4f,   0.0f, 1.0f,
+            // b-d-c
+        -2.5f, 1.0f, 1.5f,  0.0f, 0.6f, -0.4f,   1.0f, 0.0f,
+        2.5f, 1.0f, 1.5f,  0.0f, 0.6f, -0.4f,   0.0f, 1.0f,
+        3.0f, 0.0f, 0.0f,  0.0f, 0.6f, -0.4f,   1.0f, 1.0f,
+
+        // back area b-e-d
+        -2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f,   1.0f, 0.0f,
+        -3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f,   0.0f, 0.0f,
+        2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f,    0.0f, 1.0f,
+            // e-f-d
+        -3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f, 1.0f, 0.0f,
+        3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f, 0.0f, 1.0f,
+        2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f, 1.0f, 1.0f,
+
+        // armrest left  g-e-b
+        -3.0f, 2.0f, 0.0f,  0.3f, 0.2f, -0.5f, 1.0f, 0.0f,
+        -3.0f, 2.0f, 2.0f,  0.3f, 0.2f, -0.5f, 0.0f, 0.0f,
+        -2.5f, 1.0f, 1.5f,  0.3f, 0.2f, -0.5f, 0.0f, 1.0f,
+        // sidefeet left g-b-a
+        -3.0f, 2.0f, 0.0f,  0.3f, 0.5f, -0.2f, 1.0f, 0.0f,
+        -2.5f, 1.0f, 1.5f,  0.3f, 0.5f, -0.2f, 0.0f, 0.0f,
+        -3.0f, 0.0f, 0.0f,  0.3f, 0.5f, -0.2f, 0.0f, 1.0f,
+
+        // armrest right h-f-d
+        3.0f, 2.0f, 0.0f,   -0.3f, 0.2f, -0.5f, 1.0f, 0.0f,
+        3.0f, 2.0f, 2.0f,   -0.3f, 0.2f, -0.5f, 0.0f, 0.0f,
+        2.5f, 1.0f, 1.5f,   -0.3f, 0.2f, -0.5f, 0.0f, 1.0f,
+        // sidefeet right h-d-c
+        3.0f, 2.0f, 0.0f,   -0.3f, 0.5f, -0.2f, 1.0f, 0.0f,
+        2.5f, 1.0f, 1.5f,   -0.3f, 0.5f, -0.2f, 0.0f, 0.0f,
+        3.0f, 0.0f, 0.0f,   -0.3f, 0.5f, -0.2f, 0.0f, 1.0f,
+
+        // side left a-g-i
+        -3.0f, 0.0f, 0.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        -3.0f, 2.0f, 0.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        -3.0f, 0.0f, 2.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+            // g-e-i
+        -3.0f, 2.0f, 0.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        -3.0f, 2.0f, 2.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        -3.0f, 0.0f, 2.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+
+        // side right c-h-j
+        3.0f, 0.0f, 0.0f,  1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        3.0f, 2.0f, 0.0f,  1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        3.0f, 0.0f, 2.0f,  1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+            // h-f-j
+        3.0f, 2.0f, 0.0f,  1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        3.0f, 2.0f, 2.0f,  1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        3.0f, 0.0f, 2.0f,  1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+
+        // back e-i-j
+        -3.0f, 2.0f, 2.0f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        -3.0f, 0.0f, 2.0f,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        3.0f, 0.0f, 2.0f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+            // e-f-j
+        -3.0f, 2.0f, 2.0f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        3.0f, 2.0f, 2.0f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        3.0f, 0.0f, 2.0f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+
+        // floor a-i-c
+        -3.0f, 0.0f, 0.0f,  0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+        -3.0f, 0.0f, 2.0f,  0.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+        3.0f, 0.0f, 0.0f,  0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+            // i-j-c
+        -3.0f, 0.0f, 2.0f,  0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+        3.0f, 0.0f, 2.0f,  0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+        3.0f, 0.0f, 0.0f,  0.0f, -1.0f, 0.0f, 1.0f, 1.0f
+    };
+    float feetRestVertices[] = {
+        // normals are kinda fucked up but we dont mind them :)
+        // positions          // normals    // texture Coords 
+            // a-b-c
+        -0.8f, 0.0f, 0.2f, -3.0f, -2.0f, 3.0f, 1.0f, 0.0f,
+        0.3f, 0.0f, 1.0f,  -3.0f, -2.0f, 3.0f, 0.0f, 0.0f,
+        0.6f, 0.0f, -0.2f,  -3.0f, -2.0f, 3.0f, 0.0f, 1.0f,
+            //a-b-d
+        -0.8f, 0.0f, 0.2f, 0.0f, -2.23f, -4.46f, 1.0f, 0.0f,
+        0.3f, 0.0f, 1.0f,   0.0f, -2.23f, -4.46f, 0.0f, 0.0f, 
+        0.0f, -1.0f, 0.5f, 0.0f, -2.23f, -4.46f, 0.0f, 1.0f, 
+            //b-d-c
+        0.3f, 0.0f, 1.0f,  1.5f, -2.0f, 1.5f, 1.0f, 0.0f, 
+        0.0f, -1.0f, 0.5f,  1.5f, -2.0f, 1.5f, 0.0f, 0.0f,
+        0.6f, 0.0f, -0.2f,   1.5f, -2.0f, 1.5f, 0.0f, 1.0f, 
+            //a-c-d
+        -0.8f, 0.0f, 0.2f,  0.0f, 4.0f, 0.0f, 1.0f, 0.0f, 
+        0.6f, 0.0f, -0.2f,  0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 
+        0.0f, -1.0f, 0.5f, 0.0f, 4.0f, 0.0f, 0.0f, 1.0f,
+    };
+    float chairVertices[] = {
+        // normals are kinda fucked up but we dont mind them :)
+        // positions          // normals    // texture Coords 
+            // a-b-c
+        -0.8f, 0.0f, 0.2f, -3.0f, -2.0f, 3.0f, 1.0f, 0.0f,
+        0.3f, 0.0f, 1.0f,  -3.0f, -2.0f, 3.0f, 0.0f, 0.0f,
+        0.6f, 0.0f, -0.2f,  -3.0f, -2.0f, 3.0f, 0.0f, 1.0f,
+            //a-b-d
+        -0.8f, 0.0f, 0.2f, 0.0f, -2.23f, -4.46f, 1.0f, 0.0f,
+        0.3f, 0.0f, 1.0f,   0.0f, -2.23f, -4.46f, 0.0f, 0.0f, 
+        0.0f, 1.0f, 0.5f, 0.0f, -2.23f, -4.46f, 0.0f, 1.0f, 
+            //b-d-c
+        0.3f, 0.0f, 1.0f,  1.5f, -2.0f, 1.5f, 1.0f, 0.0f, 
+        0.0f, 1.0f, 0.5f,  1.5f, -2.0f, 1.5f, 0.0f, 0.0f,
+        0.6f, 0.0f, -0.2f,   1.5f, -2.0f, 1.5f, 0.0f, 1.0f, 
+            //a-c-d
+        -0.8f, 0.0f, 0.2f,  0.0f, 4.0f, 0.0f, 1.0f, 0.0f, 
+        0.6f, 0.0f, -0.2f,  0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 
+        0.0f, 1.0f, 0.5f, 0.0f, 4.0f, 0.0f, 0.0f, 1.0f,
+            // e-f-g
+        0.8f, 1.0f, 0.6f,   0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        -0.6f, 1.0f, 1.2f,   0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        -0.3f, 1.0f, -0.5f,   0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+            // f-h-g
+        -0.6f, 1.0f, 1.2f,   0.7f, 0.0f, 0.5f, 1.0f, 0.0f,
+        -1.2f, 2.0f, 0.4f,   0.7f, 0.0f, 0.5f, 0.0f, 0.0f,
+        -0.3f, 1.0f, -0.5f,   0.7f, 0.0f, 0.5f, 0.0f, 1.0f,
+
+    };
+    float dogBedVertices[] = {
+        // floor a-b-c
+        0.0f, 0.4f, 0.0f,   0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, 0.4f, 1.0f,   0.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.4f, 1.0f,   0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+            // a-d-b
+        0.0f, 0.4f, 0.0f,   0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, 0.4f, 0.0f,   0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+        1.0f, 0.4f, 1.0f,   0.0f, -1.0f, 0.0f, 1.0f, 1.0f,
+        // front a-g-c
+        0.0f, 0.4f, 0.0f,   -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 1.0f,   -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.4f, 1.0f,   -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+            // a-e-g
+        0.0f, 0.4f, 0.0f,   -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,   -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        0.0f, 1.0f, 1.0f,   -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        // sideright c-i-b
+        0.0f, 0.4f, 1.0f,   0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 1.0f,   0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        1.0f, 0.4f, 1.0f,   0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+            // c-g-i
+        0.0f, 0.4f, 1.0f,   0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        0.0f, 1.0f, 1.0f,   0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        1.0f, 1.0f, 1.0f,   0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        // sideleft a-h-e
+        0.0f, 0.4f, 0.0f,   0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,   0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,   0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+            // a-d-h
+        0.0f, 0.4f, 0.0f,   0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        1.0f, 0.4f, 0.0f,   0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+        1.0f, 1.0f, 0.0f,   0.0f, 0.0f, -1.0f, 1.0f, 1.0f,
+        // back i-h-d
+        1.0f, 1.0f, 1.0f,   1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,   1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        1.0f, 0.4f, 0.0f,   1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+            // i-d-b
+        1.0f, 1.0f, 1.0f,   1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, 0.4f, 0.0f,   1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        1.0f, 0.4f, 1.0f,   1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        // top  e-f-g
+        0.0f, 1.0f, 0.0f,   0.8f, 0.6f, 0.0f, 1.0f, 0.0f,
+        0.5f, 0.7f, 0.5f,   0.8f, 0.6f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 1.0f,   0.8f, 0.6f, 0.0f, 0.0f, 1.0f,
+            // e-h-f
+        0.0f, 1.0f, 0.0f,   0.0f, 0.6f, 0.8f, 1.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,   0.0f, 0.6f, 0.8f, 0.0f, 0.0f,
+        0.5f, 0.7f, 0.5f,   0.0f, 0.6f, 0.8f, 0.0f, 1.0f,
+            // i-f-h
+        1.0f, 1.0f, 1.0f,   -0.8f, 0.6f, 0.0f, 1.0f, 0.0f,
+        0.5f, 0.7f, 0.5f,   -0.8f, 0.6f, 0.0f, 0.0f, 0.0f,
+        1.0f, 1.0f, 0.0f,   -0.8f, 0.6f, 0.0f, 0.0f, 1.0f,
+            // i-g-f
+        1.0f, 1.0f, 1.0f,   0.0f, 0.6f, -0.8f, 1.0f, 0.0f,
+        0.0f, 1.0f, 1.0f,   0.0f, 0.6f, -0.8f, 0.0f, 0.0f,
+        0.5f, 0.7f, 0.5f,   0.0f, 0.6f, -0.8f, 0.0f, 1.0f,
+    };
+
+    float groundVertices[] = {
+        0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+
+        0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+        1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f
     };
 
     // pro screenshader
@@ -267,8 +461,6 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindVertexArray(0);
-
     unsigned int wallVBO;
     glGenVertexArrays(1, &wallVAO);
     glGenBuffers(1, &wallVBO);
@@ -281,7 +473,6 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindVertexArray(0);
     unsigned int wallWindowVBO;
     glGenVertexArrays(1, &wallWindowVAO);
     glGenBuffers(1, &wallWindowVBO);
@@ -294,8 +485,6 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindVertexArray(0);
-    
     // carpet VAO
     unsigned int carpetVBO;
     glGenVertexArrays(1, &carpetVAO);
@@ -309,8 +498,72 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindVertexArray(0);
-    
+
+    // sofa VBO
+    unsigned int sofaVBO;
+    glGenVertexArrays(1, &sofaVAO);
+    glGenBuffers(1, &sofaVBO);
+    glBindVertexArray(sofaVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, sofaVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(sofaVertices), &sofaVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // feetRest VBO
+    unsigned int feetRestVBO;
+    glGenVertexArrays(1, &feetRestVAO);
+    glGenBuffers(1, &feetRestVBO);
+    glBindVertexArray(feetRestVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, feetRestVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(feetRestVertices), &feetRestVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // feetRest VBO
+    unsigned int chairVBO;
+    glGenVertexArrays(1, &chairVAO);
+    glGenBuffers(1, &chairVBO);
+    glBindVertexArray(chairVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, chairVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(chairVertices), &chairVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // dogBed VBO
+    unsigned int dogBedVBO;
+    glGenVertexArrays(1, &dogBedVAO);
+    glGenBuffers(1, &dogBedVBO);
+    glBindVertexArray(dogBedVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, dogBedVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(dogBedVertices), &dogBedVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+
+    unsigned int groundVBO;
+    glGenVertexArrays(1, &groundVAO);
+    glGenBuffers(1, &groundVBO);
+    glBindVertexArray(groundVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, groundVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(groundVertices), &groundVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
 
     // remove later
     unsigned int ceilingVBO;
@@ -325,7 +578,6 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindVertexArray(0);
     unsigned int backwallVBO;
     glGenVertexArrays(1, &backwallVAO);
     glGenBuffers(1, &backwallVBO);
@@ -338,7 +590,6 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-    glBindVertexArray(0);
     
     // screen quad VAO
     unsigned int quadVAO, quadVBO;
@@ -361,6 +612,8 @@ int main()
     glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glBindVertexArray(0);
+
 //
     // load textures
     // -------------
@@ -464,9 +717,10 @@ int main()
 
         float yValue = sin(glfwGetTime()/2.0f) * 3.0f;
         lightPos.x = 6.0f + cos(glfwGetTime()/2.0f) * 9.0f;
-        lightPos.y = yValue;
+        lightPos.y = yValue;  
         float dim = yValue * 0.2;   // play with these values to get the sunrise-noon-sunset gradient
-        glm::vec3 lightColor =  glm::vec3(0.8f + dim, 0.7 + dim, 0.5 + dim);
+        // this hides the light when its night (adjust values later)
+        glm::vec3 lightColor =  yValue > -1.0f ? glm::vec3(0.8f + dim, 0.7 + dim, 0.5 + dim) : glm::vec3(0.0f);
 
 
         glm::mat4 lightProjection, lightView;
@@ -497,7 +751,7 @@ int main()
         // render normally
         // ------
         shader.use();
-        glm::mat4 model = glm::mat4(1.0f);
+        //glm::mat4 model = glm::mat4(1.0f);
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
         shader.setMat4("view", view);
@@ -604,16 +858,68 @@ void renderScene(const Shader &shader) {
     glBindTexture(GL_TEXTURE_2D, wallTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
-    // carpet
-    // glBindVertexArray(carpetVAO);
+    // carpet   FIX TRANSPARENCY
+    model = glm::mat4(1.0f);
+    shader.setMat4("model", model);
+    glBindVertexArray(carpetVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, carpetTexture);
+    model = glm::translate(model, glm::vec3(0.0f, 0.01f, 0.0f));
+    shader.setMat4("model", model);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+        glBindVertexArray(0);
+
+    // feetrest
+    model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(3.0f, 0.45f, 3.8f));
+    model = glm::rotate(model, glm::radians(25.0f), glm::normalize(glm::vec3(0.0, -1.0, 0.0)));
+    model = glm::scale(model, glm::vec3(0.9f, 1.3f, 0.9f));
+    shader.setMat4("model", model);
+    glBindVertexArray(feetRestVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 12);
+    // chair
+    model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(1.5f, -0.495f, 4.3f));
+    model = glm::rotate(model, glm::radians(-35.0f), glm::normalize(glm::vec3(0.0, -1.0, 0.0)));
+    model = glm::scale(model, glm::vec3(0.9f));
+    shader.setMat4("model", model);
+    glBindVertexArray(chairVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 18);
+    // dogbed
+    model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(6.0f, -0.795f, 4.0f));
+    model = glm::scale(model, glm::vec3(1.2f, 0.6, 1.2f));
+    shader.setMat4("model", model);
+    glBindVertexArray(dogBedVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 42);
+    // sofa
+    model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(10.0f, -0.495f, 4.0f));
+    model = glm::rotate(model, glm::radians(90.0f), glm::normalize(glm::vec3(0.0, -1.0, 0.0)));
+    model = glm::scale(model, glm::vec3(0.6f, 0.8f, 0.8f));
+    shader.setMat4("model", model);
+    glBindVertexArray(sofaVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 48);
+
+    // ground
+    // model = glm::mat4(1.0f);
+    // model = glm::translate(model, glm::vec3(-30.0f, -0.55f, -20.0f));
+    // model = glm::scale(model, glm::vec3(100.0f));
+    // shader.setMat4("model", model);
+    // glBindVertexArray(groundVAO);
     // glActiveTexture(GL_TEXTURE0);
     // glBindTexture(GL_TEXTURE_2D, carpetTexture);
-    // model = glm::translate(model, glm::vec3(0.0f, 0.01f, 0.0f));
-    // shader.setMat4("model", model);
-    // glDrawArrays(GL_TRIANGLES, 0, 6);
-    //     glBindVertexArray(0);
-    
+    // glDrawArrays(GL_TRIANGLES, 0, 48);
 
+    /*  fuck dem cubes
     model = glm::mat4(1.0f);
     model = glm::translate(model, glm::vec3(4.0f, 1.5f, 4.0f));
     model = glm::scale(model, glm::vec3(0.5f));
@@ -624,6 +930,7 @@ void renderScene(const Shader &shader) {
     model = glm::scale(model, glm::vec3(0.5f));
     shader.setMat4("model", model);
     renderCube();
+    */
     model = glm::mat4(1.0f);
     model = glm::translate(model, lightPos);
     model = glm::translate(model, glm::vec3(0.0f, 2.0f, 0.0f));
@@ -631,6 +938,7 @@ void renderScene(const Shader &shader) {
     model = glm::scale(model, glm::vec3(0.15));
     shader.setMat4("model", model);
     renderCube();
+    
 }
 
 
