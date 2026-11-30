@@ -5,10 +5,28 @@ out vec4 FragColor;
 
 in vec3 TexCoords;
 
-uniform samplerCube skybox;
+uniform float yValue;
+
+uniform samplerCube skyboxDay;
+uniform samplerCube skyboxNight;
+
+float modulo(float x) {
+    if (x < 0) return -x;
+    return x;
+}
 
 void main()
-{    
-    FragColor = texture(skybox, TexCoords);
+{   
+    if (yValue < 0.0f) {
+        FragColor = texture(skyboxNight, TexCoords);
+    }
+    else if (yValue > 1.0f ) {
+        FragColor = texture(skyboxDay, TexCoords);
+    }
+    else {
+        // transition between day/night
+        float gradient = 0.8f * modulo(yValue);
+        FragColor = mix(texture(skyboxNight, TexCoords), texture(skyboxDay, TexCoords), gradient);
+    }    
 }
 

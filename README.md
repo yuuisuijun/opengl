@@ -19,18 +19,16 @@ the high-res textures are from [AmbientCG](https://ambientcg.com)
 
 ---
 #### TODO:
-* Fix Sun's positioning (they're a bit silly rn);
-  * Adjust the gradient for sunset/sunrise. Also adjust the angles.
 * Fix the light passing through the planes (maybe make them thicker? or backcull?); << THIS!!
   * peter panning probably
-* Find better textures for the walls and ceiling AND FURNITURE!;
-  * No silly normal map business here no sir
-* Fine tune the lighting values (diffusion, specular, etc); <<
-* Add normal mapping and stuff for the textures;
-  * did NOT work!! maybe too much of a hassle; do it later.
-* Figure out how to do the furniture (fuck that);
-  * Good old setting-up-vertices-by-hand trick worked well enough i guess
+* Add some extra furniture and whatnots;
+  * window framing?
+  * one more object to rule them all
 * tv colors and lighting;
   * tv's gif will have to be all frames changed by hand :sob:
   * idk what to do with the TV tbh
   * maybe it will be like that shinji/asuka gif of watching colors
+  * i think the tv, even if a still image, will add a lot of flare for the night cycle
+* Add back the screenshader;
+* LAST: clean code a bit;
+* fix some furniture normals if I have the time

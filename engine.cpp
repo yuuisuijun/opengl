@@ -47,7 +47,10 @@ unsigned int floorVAO, wallVAO, wallWindowVAO, carpetVAO;
 unsigned int sofaVAO, feetRestVAO, chairVAO, dogBedVAO;
 unsigned int groundVAO;
 unsigned int backwallVAO, ceilingVAO; // these should be optimized later lmao
-unsigned int cubeTexture, floorTexture, wallTexture, carpetTexture;
+unsigned int cubeTexture, 
+            floorTexture, ceilingTexture, wallTexture, 
+            sofaTexture, dogBedTexture, chairTexture, feetRestTexture,
+            carpetTexture;
 
 int main()
 {
@@ -211,12 +214,12 @@ int main()
 
         // back area b-e-d
         -2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f,   1.0f, 0.0f,
-        -3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f,   0.0f, 0.0f,
-        2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f,    0.0f, 1.0f,
+        -3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f,   0.0f, 1.0f,
+        2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f,    1.0f, 1.0f,
             // e-f-d
         -3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f, 1.0f, 0.0f,
-        3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f, 0.0f, 1.0f,
-        2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f, 1.0f, 1.0f,
+        3.0f, 2.0f, 2.0f,  0.0f, 0.4f, -0.6f, 0.0f, 0.0f,
+        2.5f, 1.0f, 1.5f,  0.0f, 0.4f, -0.6f, 0.0f, 1.0f,
 
         // armrest left  g-e-b
         -3.0f, 2.0f, 0.0f,  0.3f, 0.2f, -0.5f, 1.0f, 0.0f,
@@ -448,6 +451,7 @@ int main()
 //
 
 // vao and vbo bs section
+    // make helper functions
     // plane VAO
     unsigned int floorVBO;
     glGenVertexArrays(1, &floorVAO);
@@ -614,24 +618,38 @@ int main()
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glBindVertexArray(0);
 
-//
-    // load textures
-    // -------------
-    cubeTexture = loadTexture("resources/textures/anton.png");
-    floorTexture = loadTexture("resources/textures/WoodFloor051_1K-JPG/WoodFloor051_1K-JPG_Color.jpg");
-    wallTexture = loadTexture("resources/textures/Fabric048_1K-JPG/Fabric048_1K-JPG_Color.jpg");
+
+// load textures
+    cubeTexture = loadTexture("resources/textures/moc.png");
+    floorTexture = loadTexture("resources/textures/wood-floor.jpg");
+    ceilingTexture = loadTexture("resources/textures/plaster-ceiling.jpg");
+    wallTexture = loadTexture("resources/textures/plaster-wall.jpg");
+    sofaTexture = loadTexture("resources/textures/fabric-sofa.jpg");
+    dogBedTexture = loadTexture("resources/textures/fabric-dogbed.jpg");
+    chairTexture = loadTexture("resources/textures/leather-chair.jpg");
+    feetRestTexture = loadTexture("resources/textures/leather-feetrest.jpg");
     carpetTexture = loadTexture("resources/textures/awesomeface.png");
 
-    std::vector<std::string> faces
+    std::vector<std::string> faces_day
     {
-        "resources/textures/skybox/right.jpg",
-        "resources/textures/skybox/left.jpg",
-        "resources/textures/skybox/top.jpg",
-        "resources/textures/skybox/bottom.jpg",
-        "resources/textures/skybox/front.jpg",
-        "resources/textures/skybox/back.jpg",
+        "resources/textures/skybox-day/px.jpg",
+        "resources/textures/skybox-day/nx.jpg",
+        "resources/textures/skybox-day/py.jpg",
+        "resources/textures/skybox-day/ny.jpg",
+        "resources/textures/skybox-day/pz.jpg",
+        "resources/textures/skybox-day/nz.jpg",
+    }; 
+    std::vector<std::string> faces_night
+    {
+        "resources/textures/skybox-night/px.jpg",
+        "resources/textures/skybox-night/nx.jpg",
+        "resources/textures/skybox-night/py.jpg",
+        "resources/textures/skybox-night/ny.jpg",
+        "resources/textures/skybox-night/pz.jpg",
+        "resources/textures/skybox-night/nz.jpg",
     };
-    unsigned int cubemapTexture = loadCubemap(faces);
+    unsigned int cubemapTextureDay = loadCubemap(faces_day);
+    unsigned int cubemapTextureNight = loadCubemap(faces_night);
 
 // depthMap
     // depth map FBO
@@ -657,7 +675,7 @@ int main()
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 //
 
-// shader configurationwallTexture
+// shader configuration
     shader.use();
     shader.setInt("diffuseTexture", 0);
     shader.setInt("shadowMap", 1);
@@ -666,7 +684,8 @@ int main()
     screenShader.setInt("screenTexture", 0);
 
     skyboxShader.use();
-    skyboxShader.setInt("skybox", 0);
+    skyboxShader.setInt("skyboxDay", 0);
+    skyboxShader.setInt("skyboxNight", 1);
 //
 
 // framebuffer configuration
@@ -715,13 +734,24 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glCullFace(GL_FRONT);
 
+        // Sun position
         float yValue = sin(glfwGetTime()/2.0f) * 3.0f;
         lightPos.x = 6.0f + cos(glfwGetTime()/2.0f) * 9.0f;
         lightPos.y = yValue;  
-        float dim = yValue * 0.2;   // play with these values to get the sunrise-noon-sunset gradient
-        // this hides the light when its night (adjust values later)
-        glm::vec3 lightColor =  yValue > -1.0f ? glm::vec3(0.8f + dim, 0.7 + dim, 0.5 + dim) : glm::vec3(0.0f);
-
+        // Light gradient and color
+        float dim = yValue * 0.2f;
+        glm::vec3 lightColor;
+        if (yValue < -1.0f)     // below this is night
+            lightColor = glm::vec3(0.0f);
+        else {
+            if (yValue > 1.0f) {    // above this is the day gradient
+                lightColor = glm::vec3(0.8f + dim, 0.7f + dim, 0.5f + dim);
+            }
+            else {              // otherwise ([-1.0, 1.0]) is sunset/sunrise gradient
+                dim = dim*2.5f;
+                lightColor = glm::vec3(0.5f + dim, 0.4f + dim, 0.2f + dim);
+            }
+        }
 
         glm::mat4 lightProjection, lightView;
         glm::mat4 lightSpaceMatrix;
@@ -772,10 +802,13 @@ int main()
         view = glm::mat4(glm::mat3(camera.GetViewMatrix())); 
         skyboxShader.setMat4("view", view);
         skyboxShader.setMat4("projection", projection);
+        skyboxShader.setFloat("yValue", yValue);
         // skybox cube
         glBindVertexArray(skyboxVAO);
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTexture);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTextureDay);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTextureNight);
         glDrawArrays(GL_TRIANGLES, 0, 36);
         glBindVertexArray(0);
         glDepthFunc(GL_LESS); // set depth function back to default
@@ -790,7 +823,7 @@ int main()
 
     // optional: de-allocate all resources once they've outlived their purpose:
     // ------------------------------------------------------------------------
-   
+        // add the others lmao
     glDeleteVertexArrays(1, &floorVAO);
     glDeleteVertexArrays(1, &wallVAO);
     glDeleteVertexArrays(1, &wallWindowVAO);
@@ -832,16 +865,14 @@ void renderScene(const Shader &shader) {
     model = glm::scale(model, glm::vec3(1.1f, 1.0f, 1.1f));
     model = glm::translate(model, glm::vec3(-0.5f, 0.0f, -0.25f));
     shader.setMat4("model", model);
-
     glBindVertexArray(ceilingVAO);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glBindTexture(GL_TEXTURE_2D, ceilingTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
     // backwall
         model = glm::mat4(1.0f);
     shader.setMat4("model", model);
-
     glBindVertexArray(backwallVAO);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, wallTexture);
@@ -877,7 +908,7 @@ void renderScene(const Shader &shader) {
     shader.setMat4("model", model);
     glBindVertexArray(feetRestVAO);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glBindTexture(GL_TEXTURE_2D, feetRestTexture);
     glDrawArrays(GL_TRIANGLES, 0, 12);
     // chair
     model = glm::mat4(1.0f);
@@ -887,7 +918,7 @@ void renderScene(const Shader &shader) {
     shader.setMat4("model", model);
     glBindVertexArray(chairVAO);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glBindTexture(GL_TEXTURE_2D, chairTexture);
     glDrawArrays(GL_TRIANGLES, 0, 18);
     // dogbed
     model = glm::mat4(1.0f);
@@ -896,7 +927,7 @@ void renderScene(const Shader &shader) {
     shader.setMat4("model", model);
     glBindVertexArray(dogBedVAO);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glBindTexture(GL_TEXTURE_2D, dogBedTexture);
     glDrawArrays(GL_TRIANGLES, 0, 42);
     // sofa
     model = glm::mat4(1.0f);
@@ -906,7 +937,7 @@ void renderScene(const Shader &shader) {
     shader.setMat4("model", model);
     glBindVertexArray(sofaVAO);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glBindTexture(GL_TEXTURE_2D, sofaTexture);
     glDrawArrays(GL_TRIANGLES, 0, 48);
 
     // ground
@@ -937,6 +968,8 @@ void renderScene(const Shader &shader) {
     model = glm::rotate(model, glm::radians(60.0f), glm::normalize(glm::vec3(1.0, 0.0, 1.0)));
     model = glm::scale(model, glm::vec3(0.15));
     shader.setMat4("model", model);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, cubeTexture);
     renderCube();
     
 }
