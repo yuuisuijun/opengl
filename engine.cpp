@@ -42,15 +42,19 @@ float lastFrame = 0.0f;
 
 // lighting
 glm::vec3 lightPos(6.0f, 0.0f, 10.0f);
+glm::vec3 lightPosTV(11.7f, 1.8f, 4.5f);
 
-unsigned int floorVAO, wallVAO, wallWindowVAO, carpetVAO;
-unsigned int sofaVAO, feetRestVAO, chairVAO, dogBedVAO;
-unsigned int groundVAO;
-unsigned int backwallVAO, ceilingVAO; // these should be optimized later lmao
+unsigned int floorVAO, wallVAO, wallWindowVAO, windowFramingVAO, ceilingVAO, doorVAO;
+unsigned int carpetVAO, sofaVAO, feetRestVAO, chairVAO, dogBedVAO, 
+             bookshelfVAO, bookshelfFrontVAO, paintingOneVAO, paintingTwoVAO, 
+             tvStandVAO, tvVAO, tvScreenVAO;
+unsigned int backwallVAO; // these should be optimized later lmao
 unsigned int cubeTexture, 
-            floorTexture, ceilingTexture, wallTexture, 
+            floorTexture, ceilingTexture, wallTexture, doorTexture, 
             sofaTexture, dogBedTexture, chairTexture, feetRestTexture,
-            carpetTexture;
+            bookshelfTexture, bookshelfFrontTexture, paintingOneTexture, paintingTwoTexture,
+            carpetTexture,
+            tvStandTexture, tvTexture, tvScreenTexture;
 
 int main()
 {
@@ -166,7 +170,135 @@ int main()
 
         6.1f, 2.5f,  6.0f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
         5.9f, 0.7f, 6.0f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
-        5.9f, 2.5f, 6.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+        5.9f, 2.5f, 6.0f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f
+    };
+    float windowFramingVertices[] = {
+        // positions          // texture Coords 
+        // left panel
+        9.1f, 0.6f,  5.9f, 0.0f, 0.0f, -1.0f,  1.0f, 1.0f,
+        9.1f, 2.6f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        8.9f, 0.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+
+        9.1f, 2.6f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        8.9f, 0.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+        8.9f, 2.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+
+        8.9f, 2.4f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        8.9f, 2.4f, 6.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        8.9f, 0.8f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        8.9f, 0.8f, 6.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        8.9f, 0.8f, 5.9f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        8.9f, 2.4f, 5.9f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+
+        9.1f, 2.6f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        9.1f, 0.6f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        9.1f, 0.6f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        9.1f, 0.6f, 6.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        9.1f, 2.6f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        9.1f, 2.6f, 5.9f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+
+
+        // top panel
+        8.9f, 2.4f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 1.0f,
+        8.9f, 2.6f,  5.9f, 0.0f, 0.0f, -1.0f,  1.0f, 0.0f,
+        3.1f, 2.4f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+
+        8.9f, 2.6f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        3.1f, 2.4f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+        3.1f, 2.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+
+        8.9f, 2.4f, 5.9f, 0.0f, -1.0f, 0.0f, 1.0f, 1.0f,
+        8.9f, 2.4f, 6.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f,
+        3.1f, 2.4f, 6.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+
+        3.1f, 2.4f, 6.0f, 0.0f, -1.0f, 0.0f, 1.0f, 1.0f,
+        3.1f, 2.4f, 5.9f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f,
+        8.9f, 2.4f, 5.9f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+
+        9.1f, 2.6f, 5.9f,   0.0f, 1.0f, 0.0f,  1.0f, 1.0f,
+        9.1f, 2.6f, 6.0f,   0.0f, 1.0f, 0.0f,  1.0f, 0.0f,
+        2.9f, 2.6f, 6.0f,   0.0f, 1.0f, 0.0f,  0.0f, 1.0f,
+
+        2.9f, 2.6f, 6.0f,   0.0f, 1.0f, 0.0f,  1.0f, 0.0f,
+        2.9f, 2.6f, 5.9f,   0.0f, 1.0f, 0.0f,  0.0f, 1.0f,
+        9.1f, 2.6f, 5.9f,   0.0f, 1.0f, 0.0f,  0.0f, 0.0f,
+
+        // bottom panel
+        8.9f, 0.6f,  5.9f, 0.0f, 0.0f, -1.0f,  1.0f, 1.0f,
+        8.9f, 0.8f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        3.1f, 0.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+
+        8.9f, 0.8f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        3.1f, 0.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+        3.1f, 0.8f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+
+        8.9f, 0.8f, 5.9f,   0.0f, 1.0f, 0.0f,  1.0f, 1.0f,
+        8.9f, 0.8f, 6.0f,   0.0f, 1.0f, 0.0f,  1.0f, 0.0f,
+        3.1f, 0.8f, 6.0f,   0.0f, 1.0f, 0.0f,  0.0f, 1.0f,
+
+        3.1f, 0.8f, 6.0f,   0.0f, 1.0f, 0.0f,  1.0f, 0.0f,
+        3.1f, 0.8f, 5.9f,   0.0f, 1.0f, 0.0f,  0.0f, 1.0f,
+        8.9f, 0.8f, 5.9f,   0.0f, 1.0f, 0.0f,  0.0f, 0.0f,
+
+        9.1f, 0.6f, 5.9f,   0.0f, -1.0f, 0.0f,  1.0f, 1.0f,
+        9.1f, 0.6f, 6.0f,   0.0f, -1.0f, 0.0f,  1.0f, 0.0f,
+        2.9f, 0.6f, 6.0f,   0.0f, -1.0f, 0.0f,  0.0f, 1.0f,
+
+        2.9f, 0.6f, 6.0f,   0.0f, -1.0f, 0.0f,  1.0f, 0.0f,
+        2.9f, 0.6f, 5.9f,   0.0f, -1.0f, 0.0f,  0.0f, 1.0f,
+        9.1f, 0.6f, 5.9f,   0.0f, -1.0f, 0.0f,  0.0f, 0.0f,
+
+        // right panel
+        3.1f, 0.6f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 1.0f,
+        3.1f, 2.6f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        2.9f, 0.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+
+        3.1f, 2.6f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        2.9f, 0.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+        2.9f, 2.6f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+
+        3.1f, 2.4f, 5.9f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        3.1f, 0.8f, 5.9f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        3.1f, 0.8f, 6.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        3.1f, 0.8f, 6.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        3.1f, 2.4f, 6.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        3.1f, 2.4f, 5.9f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+
+        2.9f, 2.6f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        2.9f, 0.6f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        2.9f, 0.6f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        2.9f, 0.6f, 6.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        2.9f, 2.6f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        2.9f, 2.6f, 5.9f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+
+        // middle panel
+        6.1f, 0.8f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 1.0f,
+        6.1f, 2.4f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        5.9f, 0.8f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+
+        6.1f, 2.4f,  5.9f,  0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
+        5.9f, 0.8f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 1.0f,
+        5.9f, 2.4f, 5.9f,  0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
+
+        6.1f, 2.4f, 5.9f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        6.1f, 0.8f, 5.9f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        6.1f, 0.8f, 6.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        6.1f, 0.8f, 6.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        6.1f, 2.4f, 6.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        6.1f, 2.4f, 5.9f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+
+        5.9f, 2.4f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        5.9f, 0.8f, 5.9f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        5.9f, 0.8f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        5.9f, 0.8f, 6.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        5.9f, 2.4f, 6.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        5.9f, 2.4f, 5.9f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f
     };
     // these should be reworked later
     float backwallVertices[] = {
@@ -293,7 +425,7 @@ int main()
             //a-c-d
         -0.8f, 0.0f, 0.2f,  0.0f, 4.0f, 0.0f, 1.0f, 0.0f, 
         0.6f, 0.0f, -0.2f,  0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 
-        0.0f, -1.0f, 0.5f, 0.0f, 4.0f, 0.0f, 0.0f, 1.0f,
+        0.0f, -1.0f, 0.5f, 0.0f, 4.0f, 0.0f, 0.0f, 1.0f
     };
     float chairVertices[] = {
         // normals are kinda fucked up but we dont mind them :)
@@ -321,8 +453,7 @@ int main()
             // f-h-g
         -0.6f, 1.0f, 1.2f,   0.7f, 0.0f, 0.5f, 1.0f, 0.0f,
         -1.2f, 2.0f, 0.4f,   0.7f, 0.0f, 0.5f, 0.0f, 0.0f,
-        -0.3f, 1.0f, -0.5f,   0.7f, 0.0f, 0.5f, 0.0f, 1.0f,
-
+        -0.3f, 1.0f, -0.5f,   0.7f, 0.0f, 0.5f, 0.0f, 1.0f
     };
     float dogBedVertices[] = {
         // floor a-b-c
@@ -380,17 +511,103 @@ int main()
             // i-g-f
         1.0f, 1.0f, 1.0f,   0.0f, 0.6f, -0.8f, 1.0f, 0.0f,
         0.0f, 1.0f, 1.0f,   0.0f, 0.6f, -0.8f, 0.0f, 0.0f,
-        0.5f, 0.7f, 0.5f,   0.0f, 0.6f, -0.8f, 0.0f, 1.0f,
+        0.5f, 0.7f, 0.5f,   0.0f, 0.6f, -0.8f, 0.0f, 1.0f
     };
+    float bookshelfVertices[] = {
+        11.5f, 3.0f, 0.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        12.0f, 3.0f, 0.0f,  0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        12.0f, 3.0f, 3.0f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
 
-    float groundVertices[] = {
-        0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-        1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+        12.0f, 3.0f, 3.0f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+        11.5f, 3.0f, 3.0f,  0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+        11.5f, 3.0f, 0.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
 
-        0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
-        1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-        1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f
+        11.5f, 3.0f, 3.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        12.0f, 3.0f, 3.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        12.0f, -0.5f, 3.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+
+        12.0f, -0.5f, 3.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        11.5f, -0.5f, 3.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        11.5f, 3.0f, 3.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f
+    };
+    float bookshelfFrontVertices[] = {
+        11.5f, 3.0f, 0.0f, -1.0f, 0.0f, 0.0f, 2.0f, 0.0f,
+        11.5f, 3.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        11.5f, -0.5f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 2.0f,
+
+        11.5f, -0.5f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 2.0f,
+        11.5f, -0.5f, 0.0f, -1.0f, 0.0f, 0.0f, 2.0f, 2.0f,
+        11.5f, 3.0f, 0.0f, -1.0f, 0.0f, 0.0f, 2.0f, 0.0f
+    };
+    float tvStandVertices[] = {
+        11.5f, 0.8f, 3.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+        12.0f, 0.8f, 3.0f,  0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+        12.0f, 0.8f, 6.0f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+
+        12.0f, 0.8f, 6.0f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f,
+        11.5f, 0.8f, 6.0f,  0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+        11.5f, 0.8f, 3.0f,  0.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+
+        11.5f, 0.8f, 3.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        11.5f, 0.8f, 6.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        11.5f, -0.5f, 6.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        11.5f, -0.5f, 6.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        11.5f, -0.5f, 3.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        11.5f, 0.8f, 3.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+
+        11.5f, 0.8f, 6.0f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        12.0f, 0.8f, 6.0f,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        12.0f, -0.5f, 6.0f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+
+        12.0f, -0.5f, 6.0f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        11.5f, -0.5f, 6.0f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        11.5f, 0.8f, 6.0f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f
+    };
+    float tvVertices[] = {
+        11.8f, 2.0f, 3.5f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        11.8f, 2.0f, 5.5f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        11.8f, 0.8f, 5.5f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        11.8f, 0.8f, 5.5f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        11.8f, 0.8f, 3.5f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        11.8f, 2.0f, 3.5f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+    };
+    float tvScreenVertices[] = {
+        11.75f, 1.8f, 3.7f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        11.75f, 1.8f, 5.3f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        11.75f, 1.0f, 5.3f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+
+        11.75f, 1.0f, 5.3f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        11.75f, 1.0f, 3.7f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        11.75f, 1.8f, 3.7f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f
+    };
+    float paintingOneVertices[] = {
+        7.5f, 3.0f, 0.01f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        11.0f, 3.0f, 0.01f,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        11.0f, 0.5f, 0.01f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+
+        11.0f, 0.5f, 0.01f,   0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        7.5f, 0.5f, 0.01f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        7.5f, 3.0f, 0.01f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f
+    };
+    float paintingTwoVertices[] = {
+        2.0f, 2.5f, 0.01f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        6.0f, 2.5f, 0.01f,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        6.0f, 1.0f, 0.01f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+
+        6.0f, 1.0f, 0.01f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        2.0f, 1.0f, 0.01f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        2.0f, 2.5f, 0.01f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f
+    };
+    float doorVertices[] = {
+        0.01f, 3.0f, 0.4f,  1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        0.01f, 3.0f, 3.0f,  1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.01f, -0.5f, 3.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        0.01f, -0.5f, 3.0f,  1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        0.01f, -0.5f, 0.4f,  1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        0.01f, 3.0f, 0.4f,   1.0f, 0.0f, 0.0f, 1.0f, 0.0f
     };
 
     // pro screenshader
@@ -489,6 +706,18 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    unsigned int windowFramingVBO;
+    glGenVertexArrays(1, &windowFramingVAO);
+    glGenBuffers(1, &windowFramingVBO);
+    glBindVertexArray(windowFramingVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, windowFramingVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(windowFramingVertices), &windowFramingVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
     // carpet VAO
     unsigned int carpetVBO;
     glGenVertexArrays(1, &carpetVAO);
@@ -555,19 +784,111 @@ int main()
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-
-    unsigned int groundVBO;
-    glGenVertexArrays(1, &groundVAO);
-    glGenBuffers(1, &groundVBO);
-    glBindVertexArray(groundVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, groundVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(groundVertices), &groundVertices, GL_STATIC_DRAW);
+    // bookshelf VBO
+    unsigned int bookshelfVBO;
+    glGenVertexArrays(1, &bookshelfVAO);
+    glGenBuffers(1, &bookshelfVBO);
+    glBindVertexArray(bookshelfVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, bookshelfVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(bookshelfVertices), &bookshelfVertices, GL_STATIC_DRAW);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // bookshelfBooks VBO
+    unsigned int bookshelfFrontVBO;
+    glGenVertexArrays(1, &bookshelfFrontVAO);
+    glGenBuffers(1, &bookshelfFrontVBO);
+    glBindVertexArray(bookshelfFrontVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, bookshelfFrontVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(bookshelfFrontVertices), &bookshelfFrontVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // tvStand VBO
+    unsigned int tvStandVBO;
+    glGenVertexArrays(1, &tvStandVAO);
+    glGenBuffers(1, &tvStandVBO);
+    glBindVertexArray(tvStandVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, tvStandVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(tvStandVertices), &tvStandVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // tv VBO
+    unsigned int tvVBO;
+    glGenVertexArrays(1, &tvVAO);
+    glGenBuffers(1, &tvVBO);
+    glBindVertexArray(tvVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, tvVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(tvVertices), &tvVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // tvScreen VBO
+    unsigned int tvScreenVBO;
+    glGenVertexArrays(1, &tvScreenVAO);
+    glGenBuffers(1, &tvScreenVBO);
+    glBindVertexArray(tvScreenVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, tvScreenVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(tvScreenVertices), &tvScreenVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // paintingOne VBO
+    unsigned int paintingOneVBO;
+    glGenVertexArrays(1, &paintingOneVAO);
+    glGenBuffers(1, &paintingOneVBO);
+    glBindVertexArray(paintingOneVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, paintingOneVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(paintingOneVertices), &paintingOneVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // paintingTwo VBO
+    unsigned int paintingTwoVBO;
+    glGenVertexArrays(1, &paintingTwoVAO);
+    glGenBuffers(1, &paintingTwoVBO);
+    glBindVertexArray(paintingTwoVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, paintingTwoVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(paintingTwoVertices), &paintingTwoVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    // door VBO
+    unsigned int doorVBO;
+    glGenVertexArrays(1, &doorVAO);
+    glGenBuffers(1, &doorVBO);
+    glBindVertexArray(doorVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, doorVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(doorVertices), &doorVertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+
 
     // remove later
     unsigned int ceilingVBO;
@@ -628,7 +949,16 @@ int main()
     dogBedTexture = loadTexture("resources/textures/fabric-dogbed.jpg");
     chairTexture = loadTexture("resources/textures/leather-chair.jpg");
     feetRestTexture = loadTexture("resources/textures/leather-feetrest.jpg");
-    carpetTexture = loadTexture("resources/textures/awesomeface.png");
+    carpetTexture = loadTexture("resources/textures/cowrug.png");
+
+    doorTexture = loadTexture("resources/textures/door.png");
+    bookshelfTexture = loadTexture("resources/textures/wood-bookshelf.jpg");
+    bookshelfFrontTexture = loadTexture("resources/textures/bookshelf.jpg");
+    tvStandTexture = loadTexture("resources/textures/wood-tvstand.jpg");
+    tvTexture = loadTexture("resources/textures/asphalt-tv.jpg");
+    tvScreenTexture = loadTexture("resources/textures/miku.gif");
+    paintingOneTexture = loadTexture("resources/textures/painting-burning-skull.png");
+    paintingTwoTexture = loadTexture("resources/textures/painting-finding.png");
 
     std::vector<std::string> faces_day
     {
@@ -652,6 +982,7 @@ int main()
     unsigned int cubemapTextureNight = loadCubemap(faces_night);
 
 // depthMap
+    // SUN
     // depth map FBO
     const unsigned int SHADOW_WIDTH = 2048, SHADOW_HEIGHT = 2048;
     unsigned int depthMapFBO;
@@ -673,12 +1004,34 @@ int main()
     glDrawBuffer(GL_NONE);
     glReadBuffer(GL_NONE);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    // TV
+    // depth map FBO
+    unsigned int depthMapTVFBO;
+    glGenFramebuffers(2, &depthMapTVFBO);
+    // depth texture
+    unsigned int depthMapTV;
+    glGenTextures(2, &depthMapTV);
+    glBindTexture(GL_TEXTURE_2D, depthMapTV);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, SHADOW_WIDTH, SHADOW_HEIGHT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+    // attach depth texture as FBO's depth buffer
+    glBindFramebuffer(GL_FRAMEBUFFER, depthMapTVFBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthMapTV, 0);
+    glDrawBuffer(GL_NONE);
+    glReadBuffer(GL_NONE);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 //
 
 // shader configuration
     shader.use();
     shader.setInt("diffuseTexture", 0);
     shader.setInt("shadowMap", 1);
+    shader.setInt("shadowMapTV", 2);
 
     screenShader.use();
     screenShader.setInt("screenTexture", 0);
@@ -738,45 +1091,82 @@ int main()
         float yValue = sin(glfwGetTime()/2.0f) * 3.0f;
         lightPos.x = 6.0f + cos(glfwGetTime()/2.0f) * 9.0f;
         lightPos.y = yValue;  
+        lightPos.z = 10.0f;
         // Light gradient and color
         float dim = yValue * 0.2f;
         glm::vec3 lightColor;
         if (yValue < -1.0f)     // below this is night
             lightColor = glm::vec3(0.0f);
-        else {
-            if (yValue > 1.0f) {    // above this is the day gradient
-                lightColor = glm::vec3(0.8f + dim, 0.7f + dim, 0.5f + dim);
-            }
-            else {              // otherwise ([-1.0, 1.0]) is sunset/sunrise gradient
-                dim = dim*2.5f;
-                lightColor = glm::vec3(0.5f + dim, 0.4f + dim, 0.2f + dim);
-            }
+        else if (yValue > 1.0f) {    // above this is the day gradient
+            lightColor = glm::vec3(0.8f + dim, 0.7f + dim, 0.5f + dim);
         }
+        else {              // otherwise ([-1.0, 1.0]) is sunset/sunrise gradient
+            dim = dim*2.5f;
+            lightColor = glm::vec3(0.5f + dim, 0.4f + dim, 0.2f + dim);
+        }
+    
 
         glm::mat4 lightProjection, lightView;
         glm::mat4 lightSpaceMatrix;
         float near_plane = 1.0f, far_plane = 20.5f;
         // lightProjection = glm::perspective(glm::radians(45.0f), (GLfloat)SHADOW_WIDTH / (GLfloat)SHADOW_HEIGHT, near_plane, far_plane); 
-            // note that if you use a perspective projection matrix 
-            // you'll have to change the light position as the current light position 
-            // isn't enough to reflect the whole scene
+        // note that if you use a perspective projection matrix 
+        // you'll have to change the light position as the current light position 
+        // isn't enough to reflect the whole scene
         lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
         lightView = glm::lookAt(lightPos, glm::vec3(6.0f, 0.0f, 3.0f), glm::vec3(0.0, 0.0, 1.0));
         lightSpaceMatrix = lightProjection * lightView;
         // render from light pov
-        simpleDepthShader.use();
-        simpleDepthShader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
-        glViewport(0, 0, SHADOW_WIDTH, SHADOW_HEIGHT);
-        glBindFramebuffer(GL_FRAMEBUFFER, depthMapFBO);
-        glClear(GL_DEPTH_BUFFER_BIT);
-            glActiveTexture(GL_TEXTURE0);
-            glBindTexture(GL_TEXTURE_2D, floorTexture); // TODO: provavelmente vai dar ruim
+        if (yValue >= -0.9f) {
+            simpleDepthShader.use();
+            simpleDepthShader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
+            glViewport(0, 0, SHADOW_WIDTH, SHADOW_HEIGHT);
+            glBindFramebuffer(GL_FRAMEBUFFER, depthMapFBO);
+            glClear(GL_DEPTH_BUFFER_BIT);
             renderScene(simpleDepthShader);
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            // reset viewport
+            glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            glCullFace(GL_BACK);
+        }
+        else {
+            lightPos = glm::vec3(-5.0f, 0.0f, 0.0f);
+            lightView = glm::lookAt(lightPos, glm::vec3(-6.0f, 0.0f, 0.0f), glm::vec3(0.0, 0.0, 1.0));
+            lightSpaceMatrix = lightProjection * lightView;
+        }
+
+        // tv shadow render
+        glm::vec3 lightColorTV;
+        if (yValue < -1.3f ) {
+            float flicker = sin(glfwGetTime()*6);
+            flicker = glm::clamp(flicker, 0.0f, 0.1f);
+            
+            lightColorTV = glm::vec3(0.3f+0.5*flicker, 0.3f+0.5*flicker, 1.0f+flicker);
+        }
+        else {
+            lightColorTV = glm::vec3(0.0f);
+        }    
+
+        glm::mat4 lightProjectionTV, lightViewTV;
+        glm::mat4 lightSpaceMatrixTV;
+        near_plane = 0.5f, far_plane = 15.5f;
+        lightProjectionTV = glm::ortho(-10.0f, 10.0f, -5.0f, 5.0f, near_plane, far_plane);
+        lightViewTV = glm::lookAt(lightPosTV, glm::vec3(4.0f, 1.7f, 5.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+        lightSpaceMatrixTV = lightProjectionTV * lightViewTV;
+        // render from light pov
+        simpleDepthShader.use();
+        simpleDepthShader.setMat4("lightSpaceMatrix", lightSpaceMatrixTV);
+        glViewport(0, 0, SHADOW_WIDTH, SHADOW_HEIGHT);
+        glBindFramebuffer(GL_FRAMEBUFFER, depthMapTVFBO);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        renderScene(simpleDepthShader);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         // reset viewport
         glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glCullFace(GL_BACK);
+
 
         // render normally
         // ------
@@ -788,11 +1178,17 @@ int main()
         shader.setMat4("projection", projection);
         shader.setVec3("viewPos", camera.Position);
         shader.setVec3("lightPos", lightPos);
-        shader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
         shader.setVec3("lightColor", lightColor);
+        shader.setMat4("lightSpaceMatrix", lightSpaceMatrix);
+
+        shader.setVec3("lightPosTV", lightPosTV);
+        shader.setVec3("lightColorTV", lightColorTV);
+        shader.setMat4("lightSpaceMatrixTV", lightSpaceMatrixTV);
 
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, depthMap);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, depthMapTV);
         renderScene(shader);
         
 
@@ -848,19 +1244,21 @@ void renderScene(const Shader &shader) {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, floorTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
     // wall
     glBindVertexArray(wallVAO);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, wallTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
     // wallWindow
     glBindVertexArray(wallWindowVAO);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, wallTexture);
     glDrawArrays(GL_TRIANGLES, 0, 30);
-        glBindVertexArray(0);
+    // windowFraming
+    glBindVertexArray(windowFramingVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, floorTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 90);
     // ceiling
     model = glm::scale(model, glm::vec3(1.1f, 1.0f, 1.1f));
     model = glm::translate(model, glm::vec3(-0.5f, 0.0f, -0.25f));
@@ -869,15 +1267,13 @@ void renderScene(const Shader &shader) {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, ceilingTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
     // backwall
-        model = glm::mat4(1.0f);
+    model = glm::mat4(1.0f);
     shader.setMat4("model", model);
     glBindVertexArray(backwallVAO);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, wallTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
     // oppositewall from window
     model = glm::mat4(1.0f);
     model = glm::scale(model, glm::vec3(2.0f, 1.0f, 1.0f));
@@ -888,9 +1284,11 @@ void renderScene(const Shader &shader) {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, wallTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
-    // carpet   FIX TRANSPARENCY
+    // carpet
     model = glm::mat4(1.0f);
+    model = glm::rotate(model, glm::radians(-40.0f), glm::normalize(glm::vec3(0.0, -1.0, 0.0)));
+    model = glm::translate(model, glm::vec3(-2.5f, 0.0f, 2.6f));
+    model = glm::scale(model, glm::vec3(0.8f));
     shader.setMat4("model", model);
     glBindVertexArray(carpetVAO);
     glActiveTexture(GL_TEXTURE0);
@@ -898,7 +1296,6 @@ void renderScene(const Shader &shader) {
     model = glm::translate(model, glm::vec3(0.0f, 0.01f, 0.0f));
     shader.setMat4("model", model);
     glDrawArrays(GL_TRIANGLES, 0, 6);
-        glBindVertexArray(0);
 
     // feetrest
     model = glm::mat4(1.0f);
@@ -922,7 +1319,7 @@ void renderScene(const Shader &shader) {
     glDrawArrays(GL_TRIANGLES, 0, 18);
     // dogbed
     model = glm::mat4(1.0f);
-    model = glm::translate(model, glm::vec3(6.0f, -0.795f, 4.0f));
+    model = glm::translate(model, glm::vec3(5.5f, -0.795f, 3.0f));
     model = glm::scale(model, glm::vec3(1.2f, 0.6, 1.2f));
     shader.setMat4("model", model);
     glBindVertexArray(dogBedVAO);
@@ -940,6 +1337,50 @@ void renderScene(const Shader &shader) {
     glBindTexture(GL_TEXTURE_2D, sofaTexture);
     glDrawArrays(GL_TRIANGLES, 0, 48);
 
+    // bookshelf
+    model = glm::mat4(1.0f);
+    shader.setMat4("model", model);
+    glBindVertexArray(bookshelfVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, bookshelfTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 12);
+    // bookshelfFront
+    glBindVertexArray(bookshelfFrontVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, bookshelfFrontTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    // tvStand
+    glBindVertexArray(tvStandVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tvStandTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 18);
+    // tv
+    glBindVertexArray(tvVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tvTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    // tvScreen
+    glBindVertexArray(tvScreenVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tvScreenTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    // paintingOne
+    glBindVertexArray(paintingOneVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, paintingOneTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    // paintingTwo
+    glBindVertexArray(paintingTwoVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, paintingTwoTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    // door
+    glBindVertexArray(doorVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, doorTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+
     // ground
     // model = glm::mat4(1.0f);
     // model = glm::translate(model, glm::vec3(-30.0f, -0.55f, -20.0f));
@@ -956,12 +1397,17 @@ void renderScene(const Shader &shader) {
     model = glm::scale(model, glm::vec3(0.5f));
     shader.setMat4("model", model);
     renderCube();
+
+    
     model = glm::mat4(1.0f);
-    model = glm::translate(model, glm::vec3(8.0f, 0.01f, 1.0f));
-    model = glm::scale(model, glm::vec3(0.5f));
+    model = glm::translate(model, lightPosTV);
+    model = glm::scale(model, glm::vec3(0.15f));
     shader.setMat4("model", model);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, cubeTexture);
     renderCube();
     */
+    
     model = glm::mat4(1.0f);
     model = glm::translate(model, lightPos);
     model = glm::translate(model, glm::vec3(0.0f, 2.0f, 0.0f));
