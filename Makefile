@@ -1,5 +1,5 @@
 CC := g++
-CFLAGS := -Wall -Wextra -Iinclude 
+CFLAGS := -w -Wextra -Iinclude 
 LDFLAGS := -lglfw -lGL -ldl -lpthread -lm \
 #						-lGLU -lglut \
 #						-L$(HOME).local/lib \

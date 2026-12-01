@@ -1,13 +1,11 @@
-# idk what im doing
+# Lazy Sunday on OpenGL
+### idk what im doing
+#### btw this all only works on linux atp
 
-i wanna end everyone who thought of not allowing model imports  
-#### this is so stupid fml
-### btw this all only works on linux atp
-
-![mococo](resources/textures/moc.png)
-
-also yeah most of the code is adapted or directly from [LearnOpenGL](https://learnopengl.com/), they're goated  
-the high-res textures are from [AmbientCG](https://ambientcg.com)
+---
+Preview
+![preview](resources/thumb.png)
+![mococo](resources/moc.png)
 
 ## How to run this (at least how I did it):  
 * install (GLFW)[https://www.glfw.org/download.html] in your system (pacman or apt-get probably);  
@@ -21,7 +19,11 @@ the high-res textures are from [AmbientCG](https://ambientcg.com)
 * **ESC** to close;
 * **WASD** to move around;
 * **Scroll** to zoom in/out;
-* **F1~F7** for post-processing effects.
+* **F1~F7** for post-processing effects.  
+
+
+also yeah most of the code is adapted or directly from [LearnOpenGL](https://learnopengl.com/), they're goated  
+the high-res textures are from [AmbientCG](https://ambientcg.com)
 
 ---
 #### TODO:

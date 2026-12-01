@@ -26,8 +26,8 @@ unsigned int loadCubemap(std::vector<std::string> faces);
 void renderCube();
 
 // settings
-const unsigned int SCR_WIDTH = 800;
-const unsigned int SCR_HEIGHT = 600;
+const unsigned int SCR_WIDTH = 1920;
+const unsigned int SCR_HEIGHT = 1080;
 
 // camera
 Camera camera(glm::vec3(2.0f, 0.5f, 3.0f));
@@ -782,7 +782,7 @@ int main() {
     tvScreenTexture = loadTexture("resources/textures/iloveopengl.png");
     christmasTreeTexture = loadTexture("resources/textures/tree.png");
     // others
-    cubeTexture = loadTexture("resources/textures/moc.png");
+    cubeTexture = loadTexture("resources/moc.png");
 
     std::vector<std::string> faces_day
     {
@@ -1279,6 +1279,7 @@ unsigned int loadTexture(char const * path) {
     unsigned char *data = stbi_load(path, &width, &height, &nrComponents, 0);
     if (data)
     {
+        std::cout << "Loading texture: " << path << std::endl;
         GLenum format;
         if (nrComponents == 1)
             format = GL_RED;
@@ -1314,6 +1315,7 @@ unsigned int loadCubemap(std::vector<std::string> faces) {
     glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
     int width, height, nrComponents;
+    std::cout << "Loading cubemap: " << faces[0] << std::endl;
     for (unsigned int i = 0; i < faces.size(); i++)
     {
         unsigned char *data = stbi_load(faces[i].c_str(), &width, &height, &nrComponents, 0);
