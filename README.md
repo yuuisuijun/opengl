@@ -13,7 +13,7 @@ the high-res textures are from [AmbientCG](https://ambientcg.com)
 * install (GLFW)[https://www.glfw.org/download.html] in your system (pacman or apt-get probably);  
 * `git clone https://github.com/yuuisuijun/opengl.git`;  
 * `cd opengl` (this project);  
-* you should probably change the `opengl/include/glm` or `opengl/include/glad` to fit your system if the ones here dont work (im using this git just for my own setup tbh);  
+* you should probably change the `opengl/include/glm` or `opengl/include/glad` to fit your system if the ones here don't work (probably won't);  
 * `make`;  
 * `./engine`;  
 
@@ -21,7 +21,7 @@ the high-res textures are from [AmbientCG](https://ambientcg.com)
 * **ESC** to close;
 * **WASD** to move around;
 * **Scroll** to zoom in/out;
-* **F1~F7** for post-processing effects
+* **F1~F7** for post-processing effects.
 
 ---
 #### TODO:

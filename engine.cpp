@@ -59,16 +59,19 @@ unsigned int floorVAO, wallVAO, wallWindowVAO, windowFramingVAO, ceilingVAO, bac
              doorVAO, carpetVAO, sofaVAO, feetRestVAO, chairVAO, dogBedVAO, 
              bookshelfVAO, bookshelfFrontVAO, paintingOneVAO, paintingTwoVAO, 
              tvStandVAO, tvVAO, tvScreenVAO,
+             christmasTreeVAO,
              barrierVAO, quadVAO, skyboxVAO;
 unsigned int floorVBO, wallVBO, wallWindowVBO, windowFramingVBO, ceilingVBO, backwallVBO,
              doorVBO, carpetVBO, sofaVBO, feetRestVBO, chairVBO, dogBedVBO,
              bookshelfVBO, bookshelfFrontVBO, paintingOneVBO, paintingTwoVBO,
              tvStandVBO, tvVBO, tvScreenVBO,
+             christmasTreeVBO,
              barrierVBO, quadVBO, skyboxVBO;
 unsigned int floorTexture, wallTexture, ceilingTexture,
              doorTexture, carpetTexture, sofaTexture, feetRestTexture,chairTexture, dogBedTexture, 
              bookshelfTexture, bookshelfFrontTexture, paintingOneTexture, paintingTwoTexture,
              tvStandTexture, tvTexture, tvScreenTexture,
+             christmasTreeTexture,
              cubeTexture;
 
 // my beloved
@@ -611,6 +614,24 @@ int main() {
         11.75f, 1.0f, 3.7f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
         11.75f, 1.8f, 3.7f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f
     };
+    float christmasTreeVertices[] = {
+        4.0f, 3.6f, 1.0f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+        6.0f, 3.6f, 1.0f,  0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+        6.0f, -0.5f, 1.0f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+
+        6.0f, -0.5f, 1.0f,  0.0f, 0.0f, 1.0f, 0.0f, 1.0f,
+        4.0f, -0.5f, 1.0f,  0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        4.0f, 3.6f, 1.0f,  0.0f, 0.0f, 1.0f, 1.0f, 0.0f,
+
+        5.0f, 3.6f, 0.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+        5.0f, 3.6f, 2.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        5.0f, -0.5f, 2.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+
+        5.0f, -0.5f, 2.0f,  -1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+        5.0f, -0.5f, 0.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
+        5.0f, 3.6f, 0.0f,  -1.0f, 0.0f, 0.0f, 1.0f, 0.0f
+    };
+
 
     // others
     float barrierVertices[] = {
@@ -724,6 +745,7 @@ int main() {
     setVBO(&tvStandVAO, &tvStandVBO, sizeof(tvStandVertices), tvStandVertices);
     setVBO(&tvVAO, &tvVBO, sizeof(tvVertices), tvVertices);
     setVBO(&tvScreenVAO, &tvScreenVBO, sizeof(tvScreenVertices), tvScreenVertices);
+    setVBO(&christmasTreeVAO, &christmasTreeVBO, sizeof(christmasTreeVertices), christmasTreeVertices);
     // others
     setVBO(&barrierVAO, &barrierVBO, sizeof(barrierVertices), barrierVertices);
     setVBO(&skyboxVAO, &skyboxVBO, sizeof(skyboxVertices), skyboxVertices);
@@ -758,6 +780,7 @@ int main() {
     tvStandTexture = loadTexture("resources/textures/wood-tvstand.jpg");
     tvTexture = loadTexture("resources/textures/asphalt-tv.jpg");
     tvScreenTexture = loadTexture("resources/textures/iloveopengl.png");
+    christmasTreeTexture = loadTexture("resources/textures/tree.png");
     // others
     cubeTexture = loadTexture("resources/textures/moc.png");
 
@@ -871,8 +894,9 @@ int main() {
 
 // shadowmapping
         // Sun position
-        float yValue = sin(glfwGetTime()/2.0f) * 3.0f;
-        lightPos.x = 6.0f + cos(glfwGetTime()/2.0f) * 9.0f;
+        float time = glfwGetTime()/4.5f;
+        float yValue = sin(time) * 3.0f;
+        lightPos.x = 6.0f + cos(time) * 9.0f;
         lightPos.y = yValue;  
         lightPos.z = 10.0f;
         // Light gradient and color
@@ -1164,7 +1188,16 @@ void renderScene(const Shader &shader) {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tvScreenTexture);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+    // christmasTree
+    model = glm::translate(model, glm::vec3(1.6f, 0.0f, 0.0f));
+    shader.setMat4("model", model);
+    glBindVertexArray(christmasTreeVAO);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, christmasTreeTexture);
+    glDrawArrays(GL_TRIANGLES, 0, 12);
 // others
+    model = glm::mat4(1.0f);
+    shader.setMat4("model", model);
     glBindVertexArray(barrierVAO);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, dogBedTexture);

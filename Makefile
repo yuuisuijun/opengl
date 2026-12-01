@@ -1,10 +1,10 @@
 CC := g++
 CFLAGS := -Wall -Wextra -Iinclude 
 LDFLAGS := -lglfw -lGL -ldl -lpthread -lm \
-						-lGLU -lglut \
-						-L$(HOME).local/lib \
-						-Wl,-rpath,$(HOME)/.local/lib \
-						-lopencsg 
+#						-lGLU -lglut \
+#						-L$(HOME).local/lib \
+#						-Wl,-rpath,$(HOME)/.local/lib \
+#						-lopencsg 
 
 TARGET := engine
 SRC := engine.cpp include/glad/glad.c
