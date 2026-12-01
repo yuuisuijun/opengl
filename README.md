@@ -6,7 +6,7 @@ i wanna end everyone who thought of not allowing model imports
 
 ![mococo](resources/textures/moc.png)
 
-also yeah most of the code is from [LearnOpenGL](https://learnopengl.com/), they're goated  
+also yeah most of the code is adapted or directly from [LearnOpenGL](https://learnopengl.com/), they're goated  
 the high-res textures are from [AmbientCG](https://ambientcg.com)
 
 ## How to run this (at least how I did it):  
@@ -17,9 +17,13 @@ the high-res textures are from [AmbientCG](https://ambientcg.com)
 * `make`;  
 * `./engine`;  
 
+## Keybinds
+* **ESC** to close;
+* **WASD** to move around;
+* **Scroll** to zoom in/out;
+* **F1~F7** for post-processing effects
+
 ---
 #### TODO:
 * Fix the light passing through the planes (maybe make them thicker? or backcull?); << THIS!!
   * peter panning probably
-* better sun postions <
-* LAST: clean code a bit;

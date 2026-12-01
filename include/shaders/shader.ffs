@@ -1,5 +1,3 @@
-
-
 #version 330 core
 out vec4 FragColor;
 
@@ -65,7 +63,6 @@ vec3 clampVec3 (vec3 vector) {
     return vec3(x, y, z);
 }
 
-
 void main()
 {           
     vec4 colorA = texture(diffuseTexture, fs_in.TexCoords);
@@ -94,4 +91,3 @@ void main()
     
     FragColor = vec4(lighting, 1.0);
 }
-
