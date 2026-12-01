@@ -1256,19 +1256,19 @@ void processInput(GLFWwindow *window, Shader *screenshader) {
         camera.ProcessKeyboard(RIGHT, deltaTime*3);
     // Change filters
     if (glfwGetKey(window, GLFW_KEY_F1) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::DEFAULT);
+        screenshader->setInt("filters", Filter::DEFAULT);
     if (glfwGetKey(window, GLFW_KEY_F2) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::SHARPEN);
+        screenshader->setInt("filters", Filter::SHARPEN);
     if (glfwGetKey(window, GLFW_KEY_F3) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::BLUR);
+        screenshader->setInt("filters", Filter::BLUR);
     if (glfwGetKey(window, GLFW_KEY_F4) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::UNSHARP);
+        screenshader->setInt("filters", Filter::UNSHARP);
     if (glfwGetKey(window, GLFW_KEY_F5) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::EDGE);
+        screenshader->setInt("filters", Filter::EDGE);
     if (glfwGetKey(window, GLFW_KEY_F6) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::INVERT);
+        screenshader->setInt("filters", Filter::INVERT);
     if (glfwGetKey(window, GLFW_KEY_F7) == GLFW_PRESS)
-        screenshader->setInt("filter", Filter::GRAY);
+        screenshader->setInt("filters", Filter::GRAY);
 }
 
 unsigned int loadTexture(char const * path) {
