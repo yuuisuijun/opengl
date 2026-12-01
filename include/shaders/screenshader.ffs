@@ -1,15 +1,133 @@
-
-
 #version 330 core
 out vec4 FragColor;
 
 in vec2 TexCoords;
 
+uniform int filter;
 uniform sampler2D screenTexture;
 
-void main()
-{
-    vec3 col = texture(screenTexture, TexCoords).rgb;
-    FragColor = vec4(col, 1.0);
-} 
+const float offset = 1.0 / 1000.0;  
 
+void simple() {
+    FragColor = texture(screenTexture, TexCoords);
+}
+
+void applyKernel(float[9] kernel) {
+    vec2 offsets[9] = vec2[](
+        vec2(-offset,  offset), // top-left
+        vec2( 0.0f,    offset), // top-center
+        vec2( offset,  offset), // top-right
+        vec2(-offset,  0.0f),   // center-left
+        vec2( 0.0f,    0.0f),   // center-center
+        vec2( offset,  0.0f),   // center-right
+        vec2(-offset, -offset), // bottom-left
+        vec2( 0.0f,   -offset), // bottom-center
+        vec2( offset, -offset)  // bottom-right    
+    );
+    
+    vec3 sampleTex[9];
+    for(int i = 0; i < 9; i++)
+    {
+        sampleTex[i] = vec3(texture(screenTexture, TexCoords.st + offsets[i]));
+    }
+    vec3 col = vec3(0.0);
+    for(int i = 0; i < 9; i++)
+        col += sampleTex[i] * kernel[i];
+    
+    FragColor = vec4(col, 1.0);
+}
+
+void sharpen(){
+    float kernel[9] = float[](
+        -1, -1, -1,
+        -1,  9, -1,
+        -1, -1, -1
+    );
+
+    applyKernel(kernel);
+}
+
+void blur() {
+    float kernel[9] = float[](
+        1.0 / 16, 2.0 / 16, 1.0 / 16,
+        2.0 / 16, 4.0 / 16, 2.0 / 16,
+        1.0 / 16, 2.0 / 16, 1.0 / 16  
+    );
+
+    applyKernel(kernel);
+}
+
+void unsharp() {
+    // from https://github.com/shivaji50/Webcam-UnsharpMask-OpenGL/blob/main/OGL.cpp
+    vec2 texelSize = 1.0 / vec2(textureSize(screenTexture, 0));
+
+    // sample 3x3 neighborhood
+    vec3 s00 = texture(screenTexture, TexCoords + vec2(-texelSize.x,  texelSize.y)).rgb;
+    vec3 s10 = texture(screenTexture, TexCoords + vec2(        0.0,   texelSize.y)).rgb;
+    vec3 s20 = texture(screenTexture, TexCoords + vec2( texelSize.x,  texelSize.y)).rgb;
+    vec3 s01 = texture(screenTexture, TexCoords + vec2(-texelSize.x,        0.0 )).rgb;
+    vec3 s11 = texture(screenTexture, TexCoords).rgb;
+    vec3 s21 = texture(screenTexture, TexCoords + vec2( texelSize.x,        0.0 )).rgb;
+    vec3 s02 = texture(screenTexture, TexCoords + vec2(-texelSize.x, -texelSize.y)).rgb;
+    vec3 s12 = texture(screenTexture, TexCoords + vec2(        0.0,  -texelSize.y)).rgb;
+    vec3 s22 = texture(screenTexture, TexCoords + vec2( texelSize.x, -texelSize.y)).rgb;
+
+    // 3x3 gaussian blur
+    vec3 blurred = (s00 + 2.0*s10 + s20 +
+                    2.0*s01 + 4.0*s11 + 2.0*s21 +
+                    s02 + 2.0*s12 + s22) / 16.0;
+
+    // unsharp mask
+    vec3 sharpened = s11 + 1.5 * (s11 - blurred);
+
+    FragColor = vec4(clamp(sharpened, 0.0, 1.0), 1.0);
+}
+
+void edge() {
+    float kernel[9] = float[](
+        1, 1, 1,
+        1, -8, 1,
+        1, 1, 1
+    );
+
+    applyKernel(kernel);
+}
+
+void invert() {
+    FragColor = vec4(vec3(1.0 - texture(screenTexture, TexCoords)), 1.0);
+}
+
+void gray() {
+    FragColor = texture(screenTexture, TexCoords);
+    float average = 0.2126 * FragColor.r + 0.7152 * FragColor.g + 0.0722 * FragColor.b;
+    FragColor = vec4(average, average, average, 1.0);
+}
+
+void main() {
+    switch(filter) {
+        case 0:
+            simple();
+            break;
+        case 1:
+            sharpen();
+            break;
+        case 2:
+            blur();
+            break;
+        case 3:
+            unsharp();
+            break;
+        case 4:
+            edge();
+            break;
+        case 5:
+            invert();
+            break;
+        case 6:
+            gray();
+            break;
+        default:
+            simple();
+            break;
+    }
+}

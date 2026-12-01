@@ -20,7 +20,7 @@
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
-void processInput(GLFWwindow *window);
+void processInput(GLFWwindow *window, Shader *shader);
 unsigned int loadTexture(const char *path);
 unsigned int loadCubemap(std::vector<std::string> faces);
 void renderScene(const Shader &shader);
@@ -43,6 +43,17 @@ float lastFrame = 0.0f;
 // lighting
 glm::vec3 lightPos(6.0f, 0.0f, 10.0f);
 glm::vec3 lightPosTV(11.7f, 1.8f, 4.5f);
+
+// postprocessing filters
+enum Filter {
+    DEFAULT,
+    SHARPEN,
+    BLUR,
+    UNSHARP,
+    EDGE,
+    INVERT,
+    GRAY,
+};
 
 unsigned int floorVAO, wallVAO, wallWindowVAO, windowFramingVAO, ceilingVAO, doorVAO;
 unsigned int carpetVAO, sofaVAO, feetRestVAO, chairVAO, dogBedVAO, 
@@ -1008,10 +1019,10 @@ int main()
     // TV
     // depth map FBO
     unsigned int depthMapTVFBO;
-    glGenFramebuffers(2, &depthMapTVFBO);
+    glGenFramebuffers(1, &depthMapTVFBO);
     // depth texture
     unsigned int depthMapTV;
-    glGenTextures(2, &depthMapTV);
+    glGenTextures(1, &depthMapTV);
     glBindTexture(GL_TEXTURE_2D, depthMapTV);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, SHADOW_WIDTH, SHADOW_HEIGHT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -1065,7 +1076,7 @@ int main()
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     // draw as wireframe
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 //
 
 // render loop
@@ -1080,7 +1091,7 @@ int main()
 
         // input
         // -----
-        processInput(window);
+        processInput(window, &screenShader);
 
         // shadows, then screenquad, then final
         glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
@@ -1168,6 +1179,14 @@ int main()
         glCullFace(GL_BACK);
 
 
+        // bind to framebuffer and draw scene as we normally would to color texture 
+        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+        glEnable(GL_DEPTH_TEST); // enable depth testing (is disabled for rendering screen-space quad)
+
+        // make sure we clear the framebuffer's content
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
         // render normally
         // ------
         shader.use();
@@ -1209,6 +1228,19 @@ int main()
         glBindVertexArray(0);
         glDepthFunc(GL_LESS); // set depth function back to default
 
+
+        // now bind back to default framebuffer and draw a quad plane with the attached framebuffer color texture
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_DEPTH_TEST); // disable depth test so screen-space quad isn't discarded due to depth test.
+        // clear all relevant buffers
+        glClearColor(1.0f, 1.0f, 1.0f, 1.0f); // set clear color to white (not really necessary actually, since we won't be able to see behind the quad anyways)
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        screenShader.use();
+        glBindVertexArray(quadVAO);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, textureColorbuffer);	// use the color attachment texture as the texture of the quad plane
+        glDrawArrays(GL_TRIANGLES, 0, 6);
 
 
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
@@ -1417,7 +1449,7 @@ void renderScene(const Shader &shader) {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, cubeTexture);
     renderCube();
-    
+
 }
 
 
@@ -1498,7 +1530,7 @@ void renderCube()
 
 // process all input: query GLFW whether relevant keys are pressed/released this frame and react accordingly
 // ---------------------------------------------------------------------------------------------------------
-void processInput(GLFWwindow *window)
+void processInput(GLFWwindow *window, Shader *screenshader)
 {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
@@ -1511,6 +1543,21 @@ void processInput(GLFWwindow *window)
         camera.ProcessKeyboard(LEFT, deltaTime*3);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
         camera.ProcessKeyboard(RIGHT, deltaTime*3);
+
+    if (glfwGetKey(window, GLFW_KEY_F1) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::DEFAULT);
+    if (glfwGetKey(window, GLFW_KEY_F2) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::SHARPEN);
+    if (glfwGetKey(window, GLFW_KEY_F3) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::BLUR);
+    if (glfwGetKey(window, GLFW_KEY_F4) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::UNSHARP);
+    if (glfwGetKey(window, GLFW_KEY_F5) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::EDGE);
+    if (glfwGetKey(window, GLFW_KEY_F6) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::INVERT);
+    if (glfwGetKey(window, GLFW_KEY_F7) == GLFW_PRESS)
+        screenshader->setInt("filter", Filter::GRAY);
 }
 
 // glfw: whenever the window size changed (by OS or user resize) this callback function executes

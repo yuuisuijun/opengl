@@ -21,6 +21,5 @@ the high-res textures are from [AmbientCG](https://ambientcg.com)
 #### TODO:
 * Fix the light passing through the planes (maybe make them thicker? or backcull?); << THIS!!
   * peter panning probably
-* Add back the screenshader; <
 * better sun postions <
 * LAST: clean code a bit;
